@@ -2,7 +2,10 @@
   <Layout :loaded="loaded" previous-page="/menu" title="Friend's Gift List">
     <ul v-if="friends.length > 0" class="friend-list">
       <li v-for="(friend, friendIndex) in friends" :key="`friend-${friendIndex}`">
-        <Accordion :label="`${friend.name} (${friend.boughtGifts} / ${friend.unboughtGifts})`">
+        <Accordion
+          :label="friend.name"
+          :stats="friend.stats"
+        >
           <ul v-if="friend.gifts.length > 0" class="friend-list__accordion-list">
             <li v-for="(gift, giftIndex) in friend.gifts" :key="`friend-${friendIndex}-gift-${giftIndex}`">
               <GiftList
@@ -68,20 +71,33 @@ export default {
         })
         friends.result.forEach(friend => {
           let unbought = 0
-          let bought = 0
+          let myPlanning = 0
+          let myBought = 0
           friend.gifts.forEach(gift => {
             if (gift.buyers && gift.buyers.length > 0) {
               gift.buyers.forEach(buyer => {
                 if (buyer.self) {
-                  bought++
+                  switch (buyer.state) {
+                    case 1:
+                      myPlanning++
+                      break
+                    case 2:
+                      myBought++
+                      break
+                    default:
+                      break
+                  }
                 }
               })
             } else {
               unbought++
             }
           })
-          friend.boughtGifts = bought
-          friend.unboughtGifts = unbought
+          friend.stats = [
+            `AVAILABLE: ${unbought}`,
+            myPlanning ? `PLANNING: ${myPlanning}` : null,
+            myBought ? `BOUGHT: ${myBought}` : null
+          ].filter(Boolean)
         })
         if (this.friends.length > 0) {
           // Reloading? Remember expanded accordions
@@ -108,7 +124,7 @@ export default {
   list-style: none;
 
   & > li {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
 
   .friend-list__accordion-list {
