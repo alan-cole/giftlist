@@ -7,6 +7,7 @@
         :to="gift.link"
         :label="gift.name"
         :price="gift.price"
+        :site="linkSite"
       >
         <template #after>
           <BuyButton
@@ -38,6 +39,7 @@
 <script setup>
   import NavItem from './NavItem.vue'
   import BuyButton from './BuyButton.vue'
+  import { computed } from 'vue'
 
   const props = defineProps({
     giftId: String,
@@ -98,6 +100,20 @@
     const state = buyer ? (buyer.state || 0) : 0
     emit('buy', gift, buyer, state)
   }
+
+  // Move this to PageFriendsList.
+  const linkSite = computed(() => {
+    const filterParts = ['au', 'com', 'net', 'www']
+    let rtn = props.gift.link ? new URL(props.gift.link) : null
+    if (rtn) {
+      rtn = rtn.hostname
+      const hostparts = rtn.split('.').filter(i => filterParts.indexOf(i) < 0)
+      if (hostparts.length > 0) {
+        rtn = hostparts.join('.')
+      }
+    }
+    return rtn
+  })
 </script>
 
 <style>

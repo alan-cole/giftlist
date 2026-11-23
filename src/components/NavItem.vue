@@ -15,7 +15,10 @@
         :href="to"
         target="_blank"
         class="nav-item__link nav-item__link--clickable"
-      >{{ label }}</a>
+      >
+        <span class="nav-item__link-label">{{ label }}</span>
+        <span v-if="site" class="nav-item__link-site">{{ site }}</span>
+      </a>
       <router-link
         v-else-if="!newWindow && to && type === `link`"
         :to="to"
@@ -40,6 +43,7 @@ export default {
     type: String,
     to: String,
     label: String,
+    site: String,
     newWindow: Boolean,
     price: String,
     click: Function,
@@ -77,13 +81,17 @@ export default {
     display: inline-block;
     font-family: var(--default-font);
     font-size: 16px;
-    text-decoration: none;
     text-align: left;
     color: var(--foreground);
+    text-decoration: none;
+
 
     &.nav-item__link--clickable {
       cursor: pointer;
-      text-decoration: underline;
+
+      .nav-item__link-label {
+        text-decoration: underline;
+      }
 
       &:hover, &:focus {
         color: var(--blue);
@@ -113,6 +121,16 @@ export default {
     color: var(--foreground);
     font-size: 14px;
     font-family: var(--default-font);
+  }
+
+  .nav-item__link-site {
+    font-size: 12px;
+    background-color: grey;
+    padding: 1px 8px;
+    border-radius: 32px;
+    margin-left: 8px;
+    color: var(--foreground);
+    text-decoration: none;
   }
 }
 </style>
