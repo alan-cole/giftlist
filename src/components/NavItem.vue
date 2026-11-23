@@ -125,7 +125,7 @@ export default {
 
   .nav-item__link-site {
     font-size: 12px;
-    background-color: grey;
+    background-color: var(--background-alt-2);
     padding: 1px 8px;
     border-radius: 32px;
     margin-left: 8px;
