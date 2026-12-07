@@ -4,7 +4,7 @@
       <NavItem
         type="link"
         :newWindow="true"
-        :to="gift.link"
+        :to="giftLink"
         :label="gift.name"
         :price="gift.price"
         :site="linkSite"
@@ -101,15 +101,21 @@
     emit('buy', gift, buyer, state)
   }
 
-  // Move this to PageFriendsList.
+  const giftLink = computed(() => {
+    return props.gift?.link?.indexOf('http') === 0 ? props.gift.link : ''
+  })
+
   const linkSite = computed(() => {
-    const filterParts = ['au', 'com', 'net', 'www']
-    let rtn = props.gift.link ? new URL(props.gift.link) : null
+    let rtn = giftLink.value
     if (rtn) {
-      rtn = rtn.hostname
-      const hostparts = rtn.split('.').filter(i => filterParts.indexOf(i) < 0)
-      if (hostparts.length > 0) {
-        rtn = hostparts.join('.')
+      const filterParts = ['au', 'com', 'net', 'www']
+      const rtnUrl = new URL(props.gift.link)
+      if (rtnUrl) {
+        rtn = rtnUrl.hostname
+        const hostparts = rtn.split('.').filter(i => filterParts.indexOf(i) < 0)
+        if (hostparts.length > 0) {
+          rtn = hostparts.join('.')
+        }
       }
     }
     return rtn
